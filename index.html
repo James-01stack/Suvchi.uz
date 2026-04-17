@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SUVCHI.UZ</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <div class="app-container" id="app">
+
+        <!-- 1. SPLASH SCREEN -->
+        <div id="splash-screen" class="screen active splash-bg">
+            <div class="splash-content centered-flex">
+                <h1 class="welcome-text">SUVCHI.UZGA XUSH KELIBSIZ</h1>
+            </div>
+        </div>
+
+        <!-- 2. LOGIN SCREEN -->
+        <div id="login-screen" class="screen">
+            <div class="login-header">
+                <!-- Logo removed -->
+            </div>
+            <div class="login-body">
+                <h3>Tizimga kirish</h3>
+                <p class="login-subtext">Ma'lumotlaringizni kiriting</p>
+
+                <form class="login-form">
+                    <div class="input-group">
+                        <label>Telefon raqami</label>
+                        <div class="input-icon-wrapper">
+                            <i class='bx bx-phone'></i>
+                            <input type="tel" id="login-phone" placeholder="+998 99 210 41 05" value="+998" />
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Parol</label>
+                        <div class="input-icon-wrapper">
+                            <i class='bx bx-lock-alt'></i>
+                            <input type="password" id="login-pwd" placeholder="Parolni kiriting" />
+                            <i class='bx bx-show toggle-pwd'></i>
+                        </div>
+                    </div>
+
+                    <p id="login-error-msg"
+                        style="color: var(--color-red); font-size: 0.85rem; display: none; text-align: center; margin-bottom: 10px; font-weight: 500;">
+                    </p>
+
+                    <p class="forgot-pwd">Parolni unutdingizmi?</p>
+
+                    <button type="button" class="btn btn-primary" onclick="app.doLogin()">Kirish</button>
+                    <div class="divider"><span>yoki</span></div>
+                    <button type="button" class="btn btn-outline" style="margin-bottom:20px;"
+                        onclick="app.navigateTo('register-screen')">Ro'yxatdan o'tish</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 2.5 REGISTER SCREEN -->
+        <div id="register-screen" class="screen">
+            <div class="page-header" style="background: transparent; border-bottom: none; z-index: 10;">
+                <div class="header-left">
+                    <button class="back-btn" onclick="app.goBack()" style="color: var(--text-main);"><i class='bx bx-arrow-back'></i></button>
+                </div>
+            </div>
+            <div class="login-body" style="padding-top: 10px;">
+                <h3>Ro'yxatdan o'tish</h3>
+                <p class="login-subtext">Yangi profil yarating!</p>
+
+                <form class="login-form">
+                    <div class="input-group">
+                        <label>Telefon yoki Pochta</label>
+                        <div class="input-icon-wrapper">
+                            <i class='bx bx-user'></i>
+                            <input type="text" id="reg-contact" placeholder="+998 ... / email@x.com" />
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Parol</label>
+                        <div class="input-icon-wrapper">
+                            <i class='bx bx-lock-alt'></i>
+                            <input type="password" id="reg-pwd" placeholder="Parol o'ylab toping" />
+                        </div>
+                    </div>
+
+                    <div class="input-group" style="margin-bottom: 15px;">
+                        <label>Parolni tasdiqlang</label>
+                        <div class="input-icon-wrapper">
+                            <i class='bx bx-lock-alt'></i>
+                            <input type="password" id="reg-pwd-confirm" placeholder="Parolni qayta kiriting" />
+                        </div>
+                    </div>
+
+                    <p id="reg-error-msg"
+                        style="color: var(--primary-green); font-size: 0.85rem; display: none; text-align: center; margin-bottom: 15px; font-weight: 500;">
+                    </p>
+
+                    <button type="button" class="btn btn-primary" onclick="app.doRegister()">Ro'yxatdan o'tish</button>
+
+                    <div style="text-align: center; margin-top: 25px; font-size: 0.9rem; color: var(--text-sec);">
+                        Profilingiz bormi? <span style="color: var(--primary-blue); cursor: pointer; font-weight: 600;"
+                            onclick="app.navigateTo('login-screen')">Kirish</span>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 3. HOME DASHBOARD -->
+        <div id="home-screen" class="screen with-bottom-nav">
+            <div class="home-header">
+                <div class="top-nav-bar">
+                    <div class="top-nav-placeholder"></div>
+                    <div class="notifications" onclick="app.openNotifications()" style="cursor: pointer;">
+                        <i class='bx bx-bell'></i>
+                        <span class="badge">2</span>
+                    </div>
+                </div>
+                <div class="user-greeting-card">
+                    <div class="avatar-custom"><i class='bx bx-user'></i></div>
+                    <div>
+                        <p class="greeting-time">Assalomu alaykum!</p>
+                        <h3 class="user-name">Hurmatli foydalanuvchi</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="home-content">
+                <h4 class="section-title">Asosiy xizmatlar</h4>
+                <div class="service-grid">
+                    <div class="service-card" onclick="app.navigateTo('ai-screen')">
+                        <div class="card-icon bg-blue-light">
+                            <i class='bx bx-bot color-blue'></i>
+                        </div>
+                        <span>AI Yordamchi</span>
+                    </div>
+
+                    <div class="service-card" onclick="app.navigateTo('news-screen')">
+                        <div class="card-icon bg-green-light">
+                            <i class='bx bx-news color-green'></i>
+                        </div>
+                        <span>So'nggi yangiliklar</span>
+                    </div>
+
+                    <div class="service-card" onclick="app.navigateTo('schedule-screen')">
+                        <div class="card-icon bg-teal-light">
+                            <i class='bx bx-calendar-check color-teal'></i>
+                        </div>
+                        <span>Suv navbati</span>
+                    </div>
+
+                    <div class="service-card" onclick="app.navigateTo('stats-screen')">
+                        <div class="card-icon bg-purple-light">
+                            <i class='bx bx-bar-chart-alt-2 color-purple'></i>
+                        </div>
+                        <span>Statistika</span>
+                    </div>
+                </div>
+
+                <div class="status-widget" onclick="app.openMap('reservoirs')" style="cursor: pointer;">
+                    <div class="status-info">
+                        <h4>Suv zaxirasi holati</h4>
+                        <p>O'rtacha barqaror</p>
+                    </div>
+                    <div class="status-icon">
+                        <i class='bx bx-cloud-rain'></i>
+                    </div>
+                </div>
+
+                <h4 class="section-title">So'nggi yangiliklar</h4>
+                <div class="news-list" style="padding-bottom:20px;">
+                    <div class="news-item">
+                        <div class="news-icon"><i class='bx bx-info-circle'></i></div>
+                        <div class="news-text">
+                            <h5>Qoraqalpog'iston Res. va 12 viloyat tahlili</h5>
+                            <p>Bugun 10:00 holatiga yangilandi</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4, 5, 6. MAP SCREEN -->
+        <div id="map-screen" class="screen map-view">
+            <div class="page-header" style="z-index: 1000; display: flex; justify-content: space-between;">
+                <div class="header-left">
+                    <button class="back-btn" onclick="app.goBack()"><i class='bx bx-arrow-back'></i></button>
+                </div>
+                <!-- Toggle Switch -->
+                <div class="map-toggle-switch"
+                    style="overflow-x: auto; white-space: nowrap; margin-right: 15px; font-size: 0.8rem;">
+                    <button id="toggle-canals" class="active" onclick="app.switchMapLayer('canals')">Kanallar</button>
+                    <button id="toggle-salinity" onclick="app.switchMapLayer('salinity')">Sho'rlanish</button>
+                    <button id="toggle-reservoirs" onclick="app.switchMapLayer('reservoirs')">Omborlar</button>
+                </div>
+                <div style="width: 10px;"></div> <!-- Spacer -->
+            </div>
+
+            <div id="map-disclaimer"
+                style="position: absolute; top: 75px; left: 15px; right: 15px; background: rgba(255,255,255,0.95); padding: 8px 10px; border-radius: 8px; font-size: 0.7rem; color: var(--text-sec); z-index: 1000; text-align: center; box-shadow: var(--shadow-md); border: 1px solid rgba(0,0,0,0.05); pointer-events: none;">
+                * <b>Data is based on realistic simulation for demonstration purposes.</b> Tumanlararo va suv omborlari
+                ma'lumotlari simulatsiyasi.
+            </div>
+
+            <div id="map-container"></div>
+
+            <div class="map-legend" id="map-legend"></div>
+
+            <div class="bottom-sheet" id="region-info-sheet">
+                <div class="sheet-handle"></div>
+                <h4 id="sheet-region-name">Viloyat nomi</h4>
+                <div class="sheet-content" id="sheet-region-content"></div>
+            </div>
+        </div>
+
+        <!-- SCHEDULE SCREEN -->
+        <div id="schedule-screen" class="screen with-bottom-nav bg-gray">
+            <div class="page-header">
+                <div class="header-left">
+                    <button class="back-btn" onclick="app.goBack()"><i class='bx bx-arrow-back'></i></button>
+                </div>
+                <h3 class="truncated-title">Suv navbati</h3>
+                <div style="width: 40px;"></div> <!-- Spacer -->
+            </div>
+
+            <div class="schedule-content" style="padding: 15px; padding-top: 60px;">
+
+                <div class="schedule-filter" style="margin-bottom: 20px; position:relative; z-index:100;">
+                    <div class="filter-btn-modern" onclick="app.openLocationSheet()">
+                        <div class="fbm-left">
+                            <span
+                                style="font-size: 0.8rem; color: var(--text-sec); display: block; margin-bottom: 2px;">Hudud
+                                va Tuman</span>
+                            <strong id="display-region-text" style="font-size: 1rem; color: var(--text-main);">Barcha
+                                hududlar</strong>
+                        </div>
+                        <i class='bx bx-chevron-down' style="font-size: 1.5rem; color: var(--text-sec);"></i>
+                    </div>
+                </div>
+
+                <!-- Locations Bottom Sheet -->
+                <div class="bottom-sheet" id="location-sheet">
+                    <div class="sheet-handle"></div>
+                    <div
+                        style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <button id="loc-back-btn" class="back-btn" style="display: none; padding: 0;"
+                                onclick="app.locGoBack()"><i class='bx bx-arrow-back'></i></button>
+                            <h4 id="loc-sheet-title" style="margin: 0; font-size: 1.2rem;">Viloyatni tanlang</h4>
+                        </div>
+                        <button class="back-btn" style="padding: 0;" onclick="app.closeLocationSheet()"><i
+                                class='bx bx-x'></i></button>
+                    </div>
+                    <div class="sheet-content" id="loc-sheet-content"
+                        style="max-height: 50vh; overflow-y: auto; margin: -10px -20px 0; padding: 10px 20px;">
+                        <!-- JS List -->
+                    </div>
+                </div>
+
+                <!-- Calendar View -->
+                <div class="full-calendar-wrapper">
+                    <div class="cal-header">
+                        <button class="cal-nav-btn" onclick="app.prevMonth()"><i
+                                class='bx bx-chevron-left'></i></button>
+                        <h4 id="cal-month-year" style="margin: 0; padding: 0;">Aprel 2026</h4>
+                        <button class="cal-nav-btn" onclick="app.nextMonth()"><i
+                                class='bx bx-chevron-right'></i></button>
+                    </div>
+                    <div class="cal-weekdays">
+                        <span>Dush</span><span>Sesh</span><span>Chor</span><span>Pay</span><span>Jum</span><span>Shan</span><span>Yak</span>
+                    </div>
+                    <div class="cal-grid" id="cal-grid">
+                        <!-- JS generated days -->
+                    </div>
+                </div>
+
+                <div class="schedule-date-header" style="margin-top: 25px; margin-bottom: 15px; text-align: center;">
+                    <h4 class="section-title" style="margin: 0;" id="selected-date-title">Navbatlar sanasi</h4>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. STATISTICS DASHBOARD -->
+        <div id="stats-screen" class="screen with-bottom-nav bg-gray">
+            <div class="page-header">
+                <div class="header-left">
+                    <button class="back-btn" onclick="app.goBack()"><i class='bx bx-arrow-back'></i></button>
+                </div>
+                <h3>Statistika</h3>
+                <div class="header-action"><i class='bx bx-calendar'></i></div>
+            </div>
+
+            <div class="stats-content">
+                <div class="period-tabs" id="stats-period-tabs">
+                    <button class="tab active" data-period="kun">Kun</button>
+                    <button class="tab" data-period="hafta">Hafta</button>
+                    <button class="tab" data-period="oy">Oy</button>
+                </div>
+
+                <div class="stats-overview-cards">
+                    <div class="stat-card">
+                        <p class="stat-label">Suv sarfi</p>
+                        <h3 class="stat-val" id="totalWaterVal">12.4K <small>m³</small></h3>
+                        <div class="stat-trend down"><i class='bx bx-down-arrow-alt'></i> 2.1%</div>
+                    </div>
+                    <div class="stat-card">
+                        <p class="stat-label">Samaradorlik</p>
+                        <h3 class="stat-val" id="efficiencyVal">84%</h3>
+                        <div class="stat-trend up"><i class='bx bx-up-arrow-alt'></i> 1.5%</div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h4>Hududlar bo'yicha suv holati (ming m³)</h4>
+                    <div class="canvas-wrapper">
+                        <canvas id="allRegionsChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h4>Yer sho'rlanish darajasi (Gektar)</h4>
+                    <div class="canvas-wrapper">
+                        <canvas id="salinityChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 8. PROFILE -->
+        <div id="profile-screen" class="screen with-bottom-nav bg-gray">
+            <div class="page-header">
+                <div class="header-left">
+                    <button class="back-btn" onclick="app.goBack()"><i class='bx bx-arrow-back'></i></button>
+                </div>
+                <h3>Profil</h3>
+                <div class="header-action" onclick="app.navigateTo('settings-screen')" style="cursor: pointer;"><i class='bx bx-cog'></i></div>
+            </div>
+
+            <div class="profile-content">
+                <div class="profile-header-card">
+                    <div class="profile-img-container" style="position: relative; display: inline-block;" onclick="document.getElementById('profile-upload').click()">
+                        <div class="profile-empty-main" id="profile-img-preview"
+                            style="background-size: cover; background-position: center;">
+                            <i class='bx bx-camera' id="profile-cam-icon"></i>
+                        </div>
+                        <div class="upload-badge" style="position: absolute; bottom: 0; right: 0; background: var(--primary-blue); color: white; border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg-body);"><i class='bx bx-plus'></i></div>
+                        <input type="file" id="profile-upload" style="display: none;" accept="image/*"
+                            onchange="app.handleImageUpload(event)">
+                    </div>
+                    <h3 class="profile-name">Hurmatli foydalanuvchi</h3>
+                    <p class="profile-role" style="margin-bottom: 5px;">Tizim foydalanuvchisi</p>
+                </div>
+                
+                <div class="profile-card">
+                    <div class="profile-card-header">Shaxsiy ma'lumotlar</div>
+                    <div class="profile-card-body">
+                        <p class="text-note">Tizimning imkoniyatlaridan to'liq foydalanish uchun identifikatsiyadan o'ting.</p>
+                        <button class="btn btn-primary verify-btn" onclick="app.navigateTo('identification-screen')">
+                            <i class='bx bx-shield-quarter'></i> Identifikatsiyadan o‘tish
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI ASSISTANT SCREEN -->
+        <div id="ai-screen" class="screen with-bottom-nav bg-gray">
+            <div class="page-header">
+                <div class="header-left">
+                    <button class="back-btn" onclick="app.goBack()"><i class='bx bx-arrow-back'></i></button>
+                </div>
+                <h3>AI Yordamchi</h3>
+                <div style="width: 40px;"></div> <!-- Spacer -->
+            </div>
+
+            <div class="ai-content"
+                style="padding: 20px; display: flex; flex-direction: column; gap: 15px; height: calc(100vh - 140px); overflow-y: auto;">
+                <div class="ai-intro-card"
+                    style="background: var(--surface-color); padding: 20px; border-radius: var(--border-radius-md); box-shadow: var(--shadow-sm); text-align: center;">
+                    <div class="card-icon bg-blue-light" style="margin: 0 auto 10px auto;">
+                        <i class='bx bx-bot color-blue'></i>
+                    </div>
+                    <h4 style="color: var(--text-main); margin-bottom: 8px;">SUVCHI UZ AI</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-sec); line-height: 1.4;">Suv xo'jaligi, tezkor
+                        ma'lumotlar va fermerlik bo'yicha savollaringizga javob bera olaman.</p>
+                </div>
+
+                <div class="quick-actions" style="display: flex; flex-direction: column; gap: 8px;">
+                    <h5 style="font-size: 0.85rem; color: var(--text-sec); margin-bottom: 5px;">Tezkor savollar:</h5>
+                    <button class="ai-quick-btn" onclick="app.autoFillAndSubmit('Suv tejash bo‘yicha maslahat')">Suv
+                        tejash bo‘yicha maslahat</button>
+                    <button class="ai-quick-btn" onclick="app.autoFillAndSubmit('Yer sho‘rlanishi tahlili')">Yer
+                        sho‘rlanishi tahlili</button>
+                    <button class="ai-quick-btn" onclick="app.autoFillAndSubmit('Fermerlar uchun tavsiya')">Fermerlar
+                        uchun tavsiya</button>
+                </div>
+
+                <div id="ai-response-container"
+                    style="display: none; background: #e0f2fe; padding: 15px; border-radius: var(--border-radius-md); border-left: 4px solid var(--primary-blue); font-size: 0.9rem; color: #0369a1; line-height: 1.5; white-space: pre-wrap;">
+                    <!-- Response goes here -->
+                </div>
+
+                <div id="ai-loading" style="display: none; text-align: center; padding: 20px 0;">
+                    <i class='bx bx-loader-alt bx-spin' style="font-size: 2.5rem; color: var(--primary-blue);"></i>
+                    <p style="font-size: 0.85rem; color: var(--text-sec); margin-top: 10px;">Tahlil qilinmoqda...</p>
+                </div>
+
+                <div style="flex: 1;"></div>
+            </div>
+
+            <!-- Fixed Input Area at Bottom -->
+            <div class="ai-input-wrapper"
+                style="position: absolute; bottom: 70px; left: 0; width: 100%; background: var(--surface-color); padding: 15px; border-top: 1px solid rgba(0,0,0,0.05); display: flex; gap: 10px; z-index: 10;">
+                <input type="text" id="ai-input-field" placeholder="Savolingizni kiriting..."
+                    style="flex: 1; padding: 12px 15px; border: 1px solid rgba(0,0,0,0.1); border-radius: 20px; outline: none; font-size: 0.95rem;">
+                <button onclick="app.sendAIRequest()" class="btn btn-primary"
+                    style="width: auto; border-radius: 20px; padding: 0 20px; flex-shrink: 0; font-size: 0.9rem;">
+                    Tahlil qilish
+                </button>
+            </div>
+        </div>
+
+        <!-- BOTTOM NAVIGATION -->
+        <nav class="bottom-nav">
+            <a href="#" class="nav-item active" onclick="app.navigateTo('home-screen')">
+                <i class='bx bxs-home'></i>
+                <span>Asosiy</span>
+            </a>
+            <a href="#" class="nav-item" onclick="app.openMap('water_status')">
+                <i class='bx bx-map-alt'></i>
+                <span>Xarita</span>
+            </a>
+            <a href="#" class="nav-item" onclick="app.navigateTo('schedule-screen')">
+                <i class='bx bx-calendar-check'></i>
+                <span>Navbat</span>
+            </a>
+            <a href="#" class="nav-item" onclick="app.navigateTo('stats-screen')">
+                <i class='bx bx-bar-chart-alt-2'></i>
+                <span>Statistika</span>
+            </a>
+            <a href="#" class="nav-item" onclick="app.navigateTo('profile-screen')">
+                <i class='bx bx-user'></i>
+                <span>Profil</span>
+            </a>
+        </nav>
+
+        <div id="news-screen" class="screen with-bottom-nav bg-gray">
+            <div class="page-header">
+                <div class="header-left">
+                    <button class="back-btn" onclick="app.goBack()"><i class='bx bx-arrow-back'></i></button>
+                </div>
+                <h3>So'nggi yangiliklar</h3>
+                <div style="width: 40px;"></div> <!-- Spacer -->
+            </div>
+            <div class="news-content"
+                style="padding: 20px; display: flex; flex-direction: column; gap: 15px; height: calc(100vh - 140px); overflow-y: auto;"
+                id="news-list-container">
+                <!-- Injected via app.js -->
+            </div>
+        </div>
+
+        <!-- IDENTIFICATION SCREEN -->
+        <div id="identification-screen" class="screen" style="background: #F5F7FA;">
+            <div class="page-header">
+                <div class="header-left">
+                    <button class="back-btn" onclick="app.goBack()"><i class='bx bx-arrow-back'></i></button>
+                </div>
+                <h3>Identifikatsiyadan o‘tish</h3>
+                <div style="width: 40px;"></div>
+            </div>
+            <div class="identification-content" style="padding: 20px;">
+                <div class="form-body" style="background: var(--surface-color); padding: 25px 20px; border-radius: var(--border-radius-md); box-shadow: var(--shadow-sm);">
+                    <div class="input-group">
+                        <label>F.I.SH. (To'liq ism)</label>
+                        <div class="input-icon-wrapper">
+                            <i class='bx bx-user'></i>
+                            <input type="text" placeholder="Ism Familiya Sharifingiz">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Pasport / ID karta</label>
+                        <div class="input-icon-wrapper">
+                            <i class='bx bx-id-card'></i>
+                            <input type="text" placeholder="AB1234567">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Telefon raqami</label>
+                        <div class="input-icon-wrapper">
+                            <i class='bx bx-phone'></i>
+                            <input type="tel" placeholder="+998 90 123 45 67">
+                        </div>
+                    </div>
+                    <div class="input-group" style="margin-bottom: 25px;">
+                        <label>Elektron pochta</label>
+                        <div class="input-icon-wrapper">
+                            <i class='bx bx-envelope'></i>
+                            <input type="email" placeholder="example@mail.com">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="app.submitVerification()" style="margin-top: 10px;">Tasdiqlash</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SETTINGS SCREEN -->
+        <div id="settings-screen" class="screen" style="background: #F5F7FA;">
+            <div class="page-header">
+                <div class="header-left">
+                    <button class="back-btn" onclick="app.goBack()"><i class='bx bx-arrow-back'></i></button>
+                </div>
+                <h3>Sozlamalar</h3>
+                <div style="width: 40px;"></div>
+            </div>
+            <div class="settings-content" style="padding: 20px;">
+                <div class="profile-links" style="margin-top: 0;">
+                    <div class="profile-link-item" onclick="app.navigateTo('language-screen')">
+                        <div class="pli-left"><i class='bx bx-globe'></i> Tilni o'zgartirish</div>
+                        <i class='bx bx-chevron-right'></i>
+                    </div>
+                    <div class="profile-link-item" onclick="app.navigateTo('register-screen')">
+                        <div class="pli-left"><i class='bx bx-user-plus'></i> Boshqa profil qo'shish</div>
+                        <i class='bx bx-chevron-right'></i>
+                    </div>
+                    <div class="profile-link-item">
+                        <div class="pli-left"><i class='bx bx-bell'></i> Bildirishnoma sozlamalari</div>
+                        <i class='bx bx-chevron-right'></i>
+                    </div>
+                    <div class="profile-link-item" onclick="app.navigateTo('about-screen')">
+                        <div class="pli-left"><i class='bx bx-info-circle'></i> Ilova haqida</div>
+                        <i class='bx bx-chevron-right'></i>
+                    </div>
+                    <div class="profile-link-item">
+                        <div class="pli-left"><i class='bx bx-help-circle'></i> Yordam / Qo'llab-quvvatlash</div>
+                        <i class='bx bx-chevron-right'></i>
+                    </div>
+                </div>
+
+                <div class="profile-links" style="margin-top: 25px;">
+                    <div class="profile-link-item text-red" onclick="app.doLogout()">
+                        <div class="pli-left"><i class='bx bx-log-out'></i> Tizimdan chiqish (Log out)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- LANGUAGE SCREEN -->
+        <div id="language-screen" class="screen" style="background: #F5F7FA;">
+            <div class="page-header">
+                <div class="header-left">
+                    <button class="back-btn" onclick="app.goBack()"><i class='bx bx-arrow-back'></i></button>
+                </div>
+                <h3>Tilni o'zgartirish</h3>
+                <div style="width: 40px;"></div>
+            </div>
+            <div class="settings-content" style="padding: 20px;">
+                <div class="profile-links" style="margin-top: 0;">
+                    <div class="profile-link-item" onclick="app.navigateTo('settings-screen')">
+                        <div class="pli-left">O‘zbek 🇺🇿</div>
+                        <i class='bx bx-check' style="color: var(--primary-blue); font-size: 1.2rem;"></i>
+                    </div>
+                    <div class="profile-link-item" onclick="app.navigateTo('settings-screen')">
+                        <div class="pli-left">Русский 🇷🇺</div>
+                    </div>
+                    <div class="profile-link-item" onclick="app.navigateTo('settings-screen')">
+                        <div class="pli-left">English 🇺🇸</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABOUT APP SCREEN -->
+        <div id="about-screen" class="screen" style="background: #F5F7FA; max-height: 100vh;">
+            <div class="page-header" style="flex-shrink: 0; background: #FFFFFF;">
+                <div class="header-left">
+                    <button class="back-btn" onclick="app.goBack()"><i class='bx bx-arrow-back'></i></button>
+                </div>
+                <h3>Ilova haqida</h3>
+                <div style="width: 40px;"></div>
+            </div>
+            <div class="settings-content" style="flex: 1; padding: 20px; overflow-y: auto; max-height: 100vh;">
+                <div style="background: #FFFFFF; padding: 20px; border-radius: var(--border-radius-md); box-shadow: var(--shadow-sm); line-height: 1.6; color: var(--text-main); font-size: 15px;">
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <i class='bx bx-shield-quarter' style="font-size: 3rem; color: var(--primary-blue);"></i>
+                        <h4 style="color: var(--text-main); margin-top: 10px;">SUVCHI UZ</h4>
+                        <p style="font-size: 14px; color: var(--text-sec);">Versiya 1.0.0</p>
+                    </div>
+                    <p style="margin-bottom: 16px;">
+                        <b>SUVCHI UZ</b> – bu suv xo‘jaligi tizimini raqamlashtirish va samaradorligini oshirishga qaratilgan innovatsion mobil ilova hisoblanadi. Ilova orqali foydalanuvchilar suv navbati, kanal holati, yer sho‘rlanishi va suv zaxiralari haqida aniq va tizimli ma’lumotlarga ega bo‘lishadi.
+                    </p>
+                    <p style="margin-bottom: 16px;">
+                        Tizim viloyat, tuman va fermer kesimida ishlaydi va resurslardan oqilona foydalanishni ta’minlaydi. Shuningdek, ilova sun’iy intellekt yordamida foydalanuvchilarga tahliliy tavsiyalar beradi.
+                    </p>
+                    <p>
+                        Ushbu platforma kelajakda real vaqt ma’lumotlari va davlat tizimlari bilan integratsiya qilinishi uchun ishlab chiqilgan.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- NOTIFICATIONS MODAL OVERLAY -->
+        <div id="notifications-modal" class="modal-overlay">
+            <div class="modal-content" style="max-height: 80vh; overflow-y: auto;">
+                <div class="modal-header">
+                    <h4>Bildirishnomalar</h4>
+                    <button class="close-btn" onclick="app.closeNotifications()">
+                        <i class='bx bx-x'></i>
+                    </button>
+                </div>
+                <div class="modal-body notifications-list" style="display: flex; flex-direction: column; gap: 10px;">
+                    <div class="notif-card"
+                        style="background: rgba(30, 58, 138, 0.05); padding: 16px; border-radius: 12px; border-left: 4px solid var(--primary-blue); display: flex; gap: 12px; box-shadow: var(--shadow-sm); border-top: 1px solid rgba(0,0,0,0.02); border-right: 1px solid rgba(0,0,0,0.02); border-bottom: 1px solid rgba(0,0,0,0.02);">
+                        <i class='bx bx-time-five'
+                            style="font-size: 1.6rem; color: var(--primary-blue); margin-top:2px;"></i>
+                        <div>
+                            <h5
+                                style="margin-bottom: 4px; color: var(--text-main); font-size: 0.95rem; font-weight: 600;">
+                                Navbat eslatmasi</h5>
+                            <p style="font-size: 0.85rem; color: var(--text-sec);">Sizning navbatingiz 3 kundan keyin
+                            </p>
+                        </div>
+                    </div>
+                    <div class="notif-card"
+                        style="background: rgba(30, 58, 138, 0.05); padding: 16px; border-radius: 12px; border-left: 4px solid var(--primary-blue); display: flex; gap: 12px; box-shadow: var(--shadow-sm); border-top: 1px solid rgba(0,0,0,0.02); border-right: 1px solid rgba(0,0,0,0.02); border-bottom: 1px solid rgba(0,0,0,0.02);">
+                        <i class='bx bx-error-circle'
+                            style="font-size: 1.6rem; color: var(--color-red); margin-top:2px;"></i>
+                        <div>
+                            <h5
+                                style="margin-bottom: 4px; color: var(--text-main); font-size: 0.95rem; font-weight: 600;">
+                                Muhim!</h5>
+                            <p style="font-size: 0.85rem; color: var(--text-sec);">Navbatingizni o‘tkazib yubormang!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="app.js"></script>
+
+</body>
+</html>
