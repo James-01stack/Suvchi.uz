@@ -1,0 +1,123 @@
+{
+  "name": "Barcha hududlar",
+  "regions": [
+    {
+      "name": "Andijon viloyati",
+      "districts": [
+        "Andijon tumani", "Asaka tumani", "Baliqchi tumani", "Bo'ston tumani", 
+        "Buloqboshi tumani", "Izboskan tumani", "Jalaquduq tumani", "Marhamat tumani", 
+        "Oltinko'l tumani", "Paxtaobod tumani", "Qo'rg'ontepa tumani", "Shahrixon tumani", 
+        "Ulug'nor tumani", "Xo'jaobod tumani", "Andijon shahri", "Xonabod shahri"
+      ]
+    },
+    {
+      "name": "Buxoro viloyati",
+      "districts": [
+        "Buxoro tumani", "Vobkent tumani", "G'ijduvon tumani", "Jondor tumani", 
+        "Kogon tumani", "Olot tumani", "Peshku tumani", "Romitan tumani", 
+        "Shofirkon tumani", "Qorovulbozor tumani", "Qorako'l tumani", "Buxoro shahri", 
+        "Kogon shahri"
+      ]
+    },
+    {
+      "name": "Farg'ona viloyati",
+      "districts": [
+        "Oltiariq tumani", "Bag'dod tumani", "Beshariq tumani", "Buvayda tumani", 
+        "Dang'ara tumani", "Yozyovon tumani", "Quva tumani", "Qo'shtepa tumani", 
+        "Rishton tumani", "So'x tumani", "Toshloq tumani", "Uchko'prik tumani", 
+        "O'zbekiston tumani", "Farg'ona tumani", "Furqat tumani", "Farg'ona shahri", 
+        "Marg'ilon shahri", "Qo'qon shahri", "Quvasoy shahri"
+      ]
+    },
+    {
+      "name": "Jizzax viloyati",
+      "districts": [
+        "Arnasoy tumani", "Baxmal tumani", "G'allaorol tumani", "Sharof Rashidov tumani", 
+        "Do'stlik tumani", "Zomin tumani", "Zarbdor tumani", "Zafarobod tumani", 
+        "Mirzacho'l tumani", "Paxtakor tumani", "Forish tumani", "Yangiobod tumani", 
+        "Jizzax shahri"
+      ]
+    },
+    {
+      "name": "Namangan viloyati",
+      "districts": [
+        "Kosonsoy tumani", "Mingbuloq tumani", "Namangan tumani", "Norin tumani", 
+        "Pop tumani", "To'raqo'rg'on tumani", "Uychi tumani", "Uchqo'rg'on tumani", 
+        "Chortoq tumani", "Chust tumani", "Yangiqo'rg'on tumani", "Namangan shahri"
+      ]
+    },
+    {
+      "name": "Navoiy viloyati",
+      "districts": [
+        "Karmana tumani", "Qiziltepa tumani", "Xatirchi tumani", "Navbahor tumani", 
+        "Nurota tumani", "Konimex tumani", "Tomdi tumani", "Uchquduq tumani", 
+        "Navoiy shahri", "Zarafshon shahri", "G'ozg'on shahri"
+      ]
+    },
+    {
+      "name": "Qashqadaryo viloyati",
+      "districts": [
+        "G'uzor tumani", "Dehqonobod tumani", "Qamashi tumani", "Qarshi tumani", 
+        "Koson tumani", "Kitob tumani", "Mirishkor tumani", "Muborak tumani", 
+        "Nishon tumani", "Kasbi tumani", "Chiroqchi tumani", "Ko'kdala tumani", 
+        "Shahrisabz tumani", "Yakkabog' tumani", "Qarshi shahri", "Shahrisabz shahri"
+      ]
+    },
+    {
+      "name": "Qoraqalpog'iston Respublikasi",
+      "districts": [
+        "Amudaryo tumani", "Beruniy tumani", "Kegeyli tumani", "Qanliko'l tumani", 
+        "Qorao'zak tumani", "Qo'ng'irot tumani", "Mo'ynoq tumani", "Nukus tumani", 
+        "Taxiatosh tumani", "Taxtako'pir tumani", "To'rtko'l tumani", "Xo'jayli tumani", 
+        "Chimboy tumani", "Shumanay tumani", "Ellikqal'a tumani", "Bo'zatov tumani", 
+        "Nukus shahri"
+      ]
+    },
+    {
+      "name": "Samarqand viloyati",
+      "districts": [
+        "Bulung'ur tumani", "Jomboy tumani", "Ishtixon tumani", "Kattaqo'rg'on tumani", 
+        "Narpay tumani", "Nurobod tumani", "Oqdaryo tumani", "Paxtachi tumani", 
+        "Payariq tumani", "Pastdarg'om tumani", "Qo'shrabot tumani", "Samarqand tumani", 
+        "Toyloq tumani", "Urgut tumani", "Samarqand shahri", "Kattaqo'rg'on shahri"
+      ]
+    },
+    {
+      "name": "Sirdaryo viloyati",
+      "districts": [
+        "Boyovut tumani", "Guliston tumani", "Mirzaobod tumani", "Oqoltin tumani", 
+        "Sardoba tumani", "Sayxunobod tumani", "Sirdaryo tumani", "Xovos tumani", 
+        "Guliston shahri", "Yangiyer shahri", "Shirin shahri"
+      ]
+    },
+    {
+      "name": "Surxondaryo viloyati",
+      "districts": [
+        "Angor tumani", "Bandixon tumani", "Boysun tumani", "Denov tumani", 
+        "Jarqo'rg'on tumani", "Qiziriq tumani", "Qumqo'rg'on tumani", "Muzrabot tumani", 
+        "Oltinsoy tumani", "Sariosiyo tumani", "Termiz tumani", "Uzun tumani", 
+        "Sherobod tumani", "Sho'rchi tumani", "Termiz shahri"
+      ]
+    },
+    {
+      "name": "Toshkent viloyati",
+      "districts": [
+        "Bekobod tumani", "Bo'stonliq tumani", "Buka tumani", "Quyichirchiq tumani", 
+        "Zangiota tumani", "Yuqorichirchiq tumani", "Qibray tumani", "Parkent tumani", 
+        "Piskent tumani", "O'rtachirchiq tumani", "Chinoz tumani", "Yangiyo'l tumani", 
+        "Toshkent tumani", "Oqqo'rg'on tumani", "Ohangaron tumani", "Angren shahri", 
+        "Bekobod shahri", "Olmaliq shahri", "Ohangaron shahri", "Chirchiq shahri", 
+        "Yangiyo'l shahri", "Nurafshon shahri"
+      ]
+    },
+    {
+      "name": "Xorazm viloyati",
+      "districts": [
+        "Bog'ot tumani", "Gurlan tumani", "Qo'shko'pir tumani", "Urganch tumani", 
+        "Xazorasp tumani", "Xonqa tumani", "Xiva tumani", "Shovot tumani", 
+        "Yangiariq tumani", "Yangibozor tumani", "Tuproqqal'a tumani", 
+        "Urganch shahri", "Xiva shahri"
+      ]
+    }
+  ]
+}
