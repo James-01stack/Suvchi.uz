@@ -610,7 +610,7 @@ const app = {
 
         const bNav = document.querySelector('.bottom-nav');
         if (bNav) {
-            const hideSubPages = ['settings-screen', 'language-screen', 'about-screen', 'identification-screen'];
+            const hideSubPages = ['settings-screen', 'language-screen', 'about-screen', 'identification-screen', 'ai-screen', 'ai-response-screen'];
             if (!this.isAuthenticated || hideSubPages.includes(screenId) || publicScreens.includes(screenId)) {
                 bNav.style.display = 'none';
             } else {
@@ -991,7 +991,7 @@ const app = {
         inputField.disabled = true;
 
         try {
-            const response = await fetch('http://localhost:3000/ask', {
+            const response = await fetch('http://127.0.0.1:8000/ask', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'

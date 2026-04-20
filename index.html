@@ -15,6 +15,15 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <link rel="stylesheet" href="styles.css">
+
+    <style>
+        body {
+          font-family: "Times New Roman", serif;
+          font-size: 18px;
+          line-height: 1.6;
+          color: #222;
+        }
+    </style>
 </head>
 
 <body>
@@ -377,7 +386,7 @@
         </div>
 
         <!-- AI ASSISTANT SCREEN -->
-        <div id="ai-screen" class="screen with-bottom-nav bg-gray">
+        <div id="ai-screen" class="screen bg-gray">
             <div class="page-header">
                 <div class="header-left">
                     <button class="back-btn" onclick="app.goBack()"><i class='bx bx-arrow-back'></i></button>
@@ -387,7 +396,7 @@
             </div>
 
             <div class="ai-content"
-                style="padding: 20px; display: flex; flex-direction: column; gap: 15px; height: calc(100vh - 140px); overflow-y: auto;">
+                style="padding: 20px; display: flex; flex-direction: column; gap: 15px; height: calc(100vh - 70px); overflow-y: auto;">
                 <div class="ai-intro-card"
                     style="background: var(--surface-color); padding: 20px; border-radius: var(--border-radius-md); box-shadow: var(--shadow-sm); text-align: center;">
                     <div class="card-icon bg-blue-light" style="margin: 0 auto 10px auto;">
@@ -396,16 +405,6 @@
                     <h4 style="color: var(--text-main); margin-bottom: 8px;">SUVCHI UZ AI</h4>
                     <p style="font-size: 0.85rem; color: var(--text-sec); line-height: 1.4;">Suv xo'jaligi, tezkor
                         ma'lumotlar va fermerlik bo'yicha savollaringizga javob bera olaman.</p>
-                </div>
-
-                <div class="quick-actions" style="display: flex; flex-direction: column; gap: 8px;">
-                    <h5 style="font-size: 0.85rem; color: var(--text-sec); margin-bottom: 5px;">Tezkor savollar:</h5>
-                    <button class="ai-quick-btn" onclick="app.autoFillAndSubmit('Suv tejash bo‘yicha maslahat')">Suv
-                        tejash bo‘yicha maslahat</button>
-                    <button class="ai-quick-btn" onclick="app.autoFillAndSubmit('Yer sho‘rlanishi tahlili')">Yer
-                        sho‘rlanishi tahlili</button>
-                    <button class="ai-quick-btn" onclick="app.autoFillAndSubmit('Fermerlar uchun tavsiya')">Fermerlar
-                        uchun tavsiya</button>
                 </div>
 
                 <div id="ai-response-container"
@@ -423,10 +422,10 @@
 
             <!-- Fixed Input Area at Bottom -->
             <div class="ai-input-wrapper"
-                style="position: absolute; bottom: 70px; left: 0; width: 100%; background: var(--surface-color); padding: 15px; border-top: 1px solid rgba(0,0,0,0.05); display: flex; gap: 10px; z-index: 10;">
+                style="position: absolute; bottom: 0; left: 0; width: 100%; background: var(--surface-color); padding: 15px; border-top: 1px solid rgba(0,0,0,0.05); display: flex; gap: 10px; z-index: 10;">
                 <input type="text" id="ai-input-field" placeholder="Savolingizni kiriting..."
                     style="flex: 1; padding: 12px 15px; border: 1px solid rgba(0,0,0,0.1); border-radius: 20px; outline: none; font-size: 0.95rem;">
-                <button onclick="app.sendAIRequest()" class="btn btn-primary"
+                <button onclick="handleAiModalRequest()" class="btn btn-primary"
                     style="width: auto; border-radius: 20px; padding: 0 20px; flex-shrink: 0; font-size: 0.9rem;">
                     Tahlil qilish
                 </button>
@@ -648,11 +647,72 @@
             </div>
         </div>
 
+        <!-- AI EXPLICIT RESPONSE SCREEN -->
+        <div id="ai-response-screen" class="screen" style="background: #F5F7FA; max-height: 100vh;">
+            <div class="page-header" style="flex-shrink: 0; background: #FFFFFF;">
+                <div class="header-left">
+                    <button class="back-btn" onclick="app.goBack()"><i class='bx bx-arrow-back'></i></button>
+                </div>
+                <h3>AI Tahlil Natijasi</h3>
+                <div style="width: 40px;"></div>
+            </div>
+            <div class="ai-response-content" style="flex: 1; padding: 20px; overflow-y: auto; max-height: 100vh;">
+                <div id="ai-modal-loading" style="display: none; text-align: center; padding: 40px 0;">
+                    <i class='bx bx-loader-alt bx-spin' style="font-size: 3.5rem; color: var(--primary-blue);"></i>
+                    <p style="font-size: 1rem; color: var(--text-sec); margin-top: 15px; font-weight: 500;">AI tahlil qilmoqda, kuting...</p>
+                </div>
+                <div id="ai-modal-content" style="display: none; font-size: 0.95rem; color: var(--text-main); line-height: 1.7; white-space: pre-wrap; background: white; padding: 20px; border-radius: 12px; box-shadow: var(--shadow-sm); border-left: 4px solid var(--primary-blue);">
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="app.js"></script>
 
+    <!-- INLINE SCRIPT FOR MODAL LOGIC AS REQUESTED -->
+    <script>
+        async function handleAiModalRequest() {
+            const inputField = document.getElementById('ai-input-field');
+            const promptText = inputField.value.trim();
+            if (!promptText) return;
+
+            const modalLoading = document.getElementById('ai-modal-loading');
+            const modalContent = document.getElementById('ai-modal-content');
+
+            // Open Screen
+            app.navigateTo('ai-response-screen');
+            modalLoading.style.display = 'block';
+            modalContent.style.display = 'none';
+            inputField.disabled = true;
+
+            try {
+                const response = await fetch('http://127.0.0.1:8000/ask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt: promptText })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Server error');
+                }
+
+                modalContent.innerHTML = data.answer || data.reply;
+                modalContent.style.display = 'block';
+            } catch (error) {
+                console.error('Xatolik yuz berdi:', error);
+                modalContent.innerHTML = "<span style='color:red;'>Server bilan aloqa yo'q. Python backend (main.py) yoniq ekanligini tekshiring!</span>";
+                modalContent.style.display = 'block';
+            } finally {
+                modalLoading.style.display = 'none';
+                inputField.disabled = false;
+                inputField.value = '';
+            }
+        }
+    </script>
 </body>
 </html>

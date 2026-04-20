@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suvchi.uz AI</title>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; padding-top: 50px; background-color: #f4f4f9; }
+        .container { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 80%; max-width: 500px; text-align: center; }
+        button { background-color: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 16px; transition: 0.3s; }
+        button:hover { background-color: #0056b3; }
+        #ai-response { margin-top: 20px; padding: 15px; border-top: 1px solid #eee; color: #333; line-height: 1.5; text-align: left; min-height: 50px; }
+        .loading { color: #888; font-style: italic; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Suvchi.uz Sun'iy Intellekt</h2>
+    <button onclick="askAI()">AI-dan javob olish</button>
+    <div id="ai-response">Tugmani bossangiz, AI javob beradi...</div>
+</div>
+
+<script>
+async function askAI() {
+    const responseDiv = document.getElementById('ai-response');
+    
+    // Yuklanish holatini ko'rsatish
+    responseDiv.innerHTML = '<span class="loading">AI oylayapti, kuting...</span>';
+
+    try {
+        // Mahalliy serveringizga so'rov yuborish
+        const response = await fetch('http://127.0.0.1:8000/test-ai');
+        const data = await response.json();
+        
+        if (data.reply) {
+            responseDiv.innerText = data.reply;
+        } else if (data.error) {
+            responseDiv.innerHTML = `<span style="color:red">Xatolik: ${data.error}</span>`;
+        }
+    } catch (error) {
+        responseDiv.innerHTML = `<span style="color:red">Serverga ulanib bo'lmadi. Backend (main.py) yoniq ekanligini tekshiring!</span>`;
+        console.error("Xatolik yuz berdi:", error);
+    }
+}
+</script>
+
+</body>
+</html>
